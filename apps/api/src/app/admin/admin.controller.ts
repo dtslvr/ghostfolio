@@ -49,6 +49,7 @@ import {
   Inject,
   Logger,
   Param,
+  ParseEnumPipe,
   ParseIntPipe,
   Patch,
   Post,
@@ -159,7 +160,8 @@ export class AdminController {
   @Post('gather/profile-data/:dataSource/:symbol')
   @UseGuards(AuthGuard('jwt'), HasPermissionGuard)
   public async gatherProfileDataForSymbol(
-    @Param('dataSource') dataSource: DataSource,
+    @Param('dataSource', new ParseEnumPipe(DataSource))
+    dataSource: DataSource,
     @Param('symbol') symbol: string
   ): Promise<void> {
     await this.dataGatheringService.removeAssetProfileJobFromQueue({
@@ -185,7 +187,8 @@ export class AdminController {
   @UseGuards(AuthGuard('jwt'), HasPermissionGuard)
   @HasPermission(permissions.accessAdminControl)
   public async gatherSymbol(
-    @Param('dataSource') dataSource: DataSource,
+    @Param('dataSource', new ParseEnumPipe(DataSource))
+    dataSource: DataSource,
     @Param('symbol') symbol: string,
     @Query('range') dateRange: DateRange
   ): Promise<void> {
@@ -209,7 +212,8 @@ export class AdminController {
   @Post('gather/:dataSource/:symbol/:dateString')
   @UseGuards(AuthGuard('jwt'), HasPermissionGuard)
   public async gatherSymbolForDate(
-    @Param('dataSource') dataSource: DataSource,
+    @Param('dataSource', new ParseEnumPipe(DataSource))
+    dataSource: DataSource,
     @Param('dateString') dateString: string,
     @Param('symbol') symbol: string
   ): Promise<MarketData> {
@@ -243,7 +247,8 @@ export class AdminController {
   @UseGuards(AuthGuard('jwt'), HasPermissionGuard)
   public async testMarketData(
     @Body() data: { scraperConfiguration: ScraperConfiguration },
-    @Param('dataSource') dataSource: DataSource,
+    @Param('dataSource', new ParseEnumPipe(DataSource))
+    dataSource: DataSource,
     @Param('symbol') symbol: string
   ): Promise<{ price: number }> {
     try {
@@ -271,7 +276,8 @@ export class AdminController {
   @UseGuards(AuthGuard('jwt'), HasPermissionGuard)
   @UseInterceptors(TransformDataSourceInRequestInterceptor)
   public async addProfileData(
-    @Param('dataSource') dataSource: DataSource,
+    @Param('dataSource', new ParseEnumPipe(DataSource))
+    dataSource: DataSource,
     @Param('symbol') symbol: string
   ): Promise<SymbolProfile | never> {
     return this.assetProfilesService.addAssetProfile({
@@ -286,7 +292,8 @@ export class AdminController {
   @HasPermission(permissions.accessAdminControl)
   @UseGuards(AuthGuard('jwt'), HasPermissionGuard)
   public async deleteProfileData(
-    @Param('dataSource') dataSource: DataSource,
+    @Param('dataSource', new ParseEnumPipe(DataSource))
+    dataSource: DataSource,
     @Param('symbol') symbol: string
   ): Promise<void> {
     const [assetProfile] = await this.symbolProfileService.getSymbolProfiles([
@@ -325,7 +332,8 @@ export class AdminController {
   @UseInterceptors(TransformDataSourceInRequestInterceptor)
   public async mergeAssetProfile(
     @Body() targetAssetProfile: MergeAssetProfileDto,
-    @Param('dataSource') dataSource: DataSource,
+    @Param('dataSource', new ParseEnumPipe(DataSource))
+    dataSource: DataSource,
     @Param('symbol') symbol: string
   ): Promise<EnhancedAssetProfile> {
     return this.assetProfilesService.mergeAssetProfile(
@@ -339,7 +347,8 @@ export class AdminController {
   @UseGuards(AuthGuard('jwt'), HasPermissionGuard)
   public async patchAssetProfileData(
     @Body() assetProfile: UpdateAssetProfileDto,
-    @Param('dataSource') dataSource: DataSource,
+    @Param('dataSource', new ParseEnumPipe(DataSource))
+    dataSource: DataSource,
     @Param('symbol') symbol: string
   ): Promise<EnhancedAssetProfile> {
     return this.assetProfilesService.patchAssetProfileData(
